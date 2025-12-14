@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Satellite Lifecycle{% endblock %}</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        [data-theme="dark"] {
+            --bs-body-bg: #1a1a1a;
+            --bs-body-color: #e0e0e0;
+            --bs-card-bg: #2d2d2d;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .highlight {
+            animation: highlight 2s ease-in-out;
+        }
+        @keyframes highlight {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: #ffc107; }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="bi bi-rocket"></i> Satellite Lifecycle
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-list"></i> Системы
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('systems.list_systems') }}">
+                                <i class="bi bi-list"></i> Все системы
+                            </a></li>
+                            {% if current_user.has_role('admin') %}
+                            <li><a class="dropdown-item" href="{{ url_for('systems.list_deleted') }}">
+                                <i class="bi bi-archive"></i> Архив
+                            </a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('system_types.list_types') }}">
+                            <i class="bi bi-diagram-3"></i> Виды систем
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('kanban.board') }}">
+                            <i class="bi bi-kanban"></i> Kanban
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('reports.dashboard') }}">
+                            <i class="bi bi-graph-up"></i> Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('wiki.index') }}">
+                            <i class="bi bi-book"></i> Wiki
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-tools"></i> Инструменты
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('templates.list_templates') }}">
+                                <i class="bi bi-file-earmark-text"></i> Шаблоны
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tags.list_tags') }}">
+                                <i class="bi bi-tags"></i> Теги
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('favorites.list_favorites') }}">
+                                <i class="bi bi-star-fill"></i> Избранное
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('favorites.view_history') }}">
+                                <i class="bi bi-clock-history"></i> История
+                            </a></li>
+                            {% if current_user.has_role('admin') %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('workflow.list_rules') }}">
+                                <i class="bi bi-diagram-3"></i> Workflow правила
+                            </a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-robot"></i> ML & API
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('ml.ml_dashboard') }}">
+                                <i class="bi bi-robot"></i> ML Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('ml.health_predictions') }}">
+                                <i class="bi bi-graph-up-arrow"></i> Предсказания
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('ml.detect_anomalies') }}">
+                                <i class="bi bi-exclamation-triangle"></i> Аномалии
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('api_v1.api_docs') }}" target="_blank">
+                                <i class="bi bi-code-square"></i> API Docs (Swagger)
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- Поиск -->
+                <form class="d-flex me-3" role="search" action="{{ url_for('search.search') }}">
+                    <input class="form-control me-2" type="search" name="q"
+                           placeholder="Поиск... (Ctrl+K)"
+                           id="search-input"
+                           autocomplete="off">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <div id="search-suggestions" class="dropdown-menu" style="display:none;"></div>
+                </form>
+                
+                <ul class="navbar-nav">
+                    <!-- Переключатель темы -->
+                    <li class="nav-item">
+                        <button class="btn btn-link nav-link" id="theme-toggle">
+                            <i class="bi bi-moon-fill" id="theme-icon"></i>
+                        </button>
+                    </li>
+                    
+                    <!-- Уведомления -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link position-relative" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  id="notification-badge" style="display:none;">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header">Уведомления</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('notifications.list_notifications') }}">
+                                Показать все
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- Пользователь -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text">Роль: {{ current_user.role }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% if current_user.has_role('admin') %}
+                            <li><a class="dropdown-item" href="{{ url_for('access.groups_list') }}">
+                                <i class="bi bi-people"></i> Группы и доступ
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('audit.list_logs') }}">
+                                <i class="bi bi-shield-check"></i> Аудит
+                            </a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                <i class="bi bi-box-arrow-right"></i> Выход
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Breadcrumbs -->
+    {% block breadcrumbs %}{% endblock %}
+    
+    <!-- Контент -->
+    <main class="container-fluid mt-4">
+        <!-- Flash сообщения -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Toast контейнер -->
+    <div class="toast-container"></div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Переключение темы
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const html = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+        
+        function updateThemeIcon(theme) {
+            themeIcon.className = theme === 'light' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
+        }
+        
+        // Обновление уведомлений
+        function updateNotifications() {
+            fetch('/notifications/unread-count')
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('notification-badge');
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
+        }
+        
+        updateNotifications();
+        setInterval(updateNotifications, 30000);
+        
+        // Toast уведомления
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            document.querySelector('.toast-container').appendChild(toast);
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+            toast.addEventListener('hidden.bs.toast', () => toast.remove());
+        }
+        
+        // Горячие клавиши
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                const form = document.querySelector('form');
+                if (form) form.submit();
+            }
+            
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                const search = document.getElementById('search-input');
+                if (search) search.focus();
+            }
+        });
+        
+        // Автодополнение поиска
+        const searchInput = document.getElementById('search-input');
+        const suggestions = document.getElementById('search-suggestions');
+        
+        if (searchInput) {
+            let debounceTimer;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    suggestions.style.display = 'none';
+                    return;
+                }
+                
+                debounceTimer = setTimeout(() => {
+                    fetch(`/search/autocomplete?q=${encodeURIComponent(query)}`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.length === 0) {
+                                suggestions.style.display = 'none';
+                                return;
+                            }
+                            
+                            suggestions.innerHTML = data.map(item => `
+                                <a class="dropdown-item" href="${item.url}">
+                                    <i class="bi bi-${item.type === 'system' ? 'cpu' : 'diagram-3'}"></i>
+                                    ${item.text}
+                                </a>
+                            `).join('');
+                            
+                            suggestions.style.display = 'block';
+                        });
+                }, 300);
+            });
+            
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target)) {
+                    suggestions.style.display = 'none';
+                }
+            });
+        }
+    </script>
+    
+    <!-- Socket.IO для real-time обновлений -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        // Подключение к WebSocket
+        const socket = io();
+        
+        socket.on('connect', function() {
+            console.log('WebSocket connected!');
+            {% if current_user.is_authenticated %}
+            // Показать уведомление о подключении
+            showToast('Подключено к серверу', 'success');
+            {% endif %}
+        });
+        
+        socket.on('disconnect', function() {
+            console.log('WebSocket disconnected');
+            showToast('Соединение потеряно', 'warning');
+        });
+        
+        // Обновление онлайн пользователей
+        socket.on('online_users_update', function(data) {
+            console.log('Online users:', data.users.length);
+            // Можно обновить счетчик онлайн пользователей
+        });
+        
+        // Новое событие создано
+        socket.on('event_created', function(data) {
+            console.log('New event:', data);
+            showToast(`Новое событие: ${data.event.description.substring(0, 50)}...`, 'info');
+            
+            // Если мы на странице этой системы, обновить список событий
+            if (window.location.pathname.includes(`/systems/${data.system_id}`)) {
+                location.reload();
+            }
+        });
+        
+        // Изменение параметра
+        socket.on('parameter_updated', function(data) {
+            console.log('Parameter updated:', data);
+            showToast(`Параметр "${data.parameter_name}" изменен`, 'info');
+        });
+        
+        // Смена статуса системы
+        socket.on('status_changed', function(data) {
+            console.log('Status changed:', data);
+            showToast(`Статус изменен: ${data.old_status} → ${data.new_status}`, 'info');
+        });
+        
+        // Глобальное уведомление о смене статуса
+        socket.on('global_status_change', function(data) {
+            console.log('Global status change:', data);
+        });
+        
+        // Пользователь подключился
+        socket.on('user_connected', function(data) {
+            console.log('User connected:', data.username);
+        });
+        
+        // Пользователь отключился
+        socket.on('user_disconnected', function(data) {
+            console.log('User disconnected:', data.user_id);
+        });
+        
+        // Функция для показа toast уведомлений
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+            
+            // Удалить после скрытия
+            toast.addEventListener('hidden.bs.toast', function() {
+                toast.remove();
+            });
+        }
+        
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            document.body.appendChild(container);
+            return container;
+        }
+        
+        // Подписка на систему при просмотре
+        {% if request.endpoint == 'systems.view_system' %}
+        const systemId = {{ system.id if system is defined else 'null' }};
+        if (systemId) {
+            socket.emit('join_system', { system_id: systemId });
+            
+            // Отписаться при уходе со страницы
+            window.addEventListener('beforeunload', function() {
+                socket.emit('leave_system', { system_id: systemId });
+            });
+        }
+        {% endif %}
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}История изменений - {{ system.serial_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('systems.list_systems') }}">Системы</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('systems.view_system', id=system.id) }}">{{ system.serial_number }}</a></li>
+            <li class="breadcrumb-item active">История изменений</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>История изменений параметров</h2>
+        <div>
+            <a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к системе
+            </a>
+            <a href="{{ url_for('systems.export_parameter_history', id=system.id) }}" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Экспорт в Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Параметр</label>
+                    <select name="parameter_id" class="form-select">
+                        <option value="">Все параметры</option>
+                        {% for param in system.system_type.parameters %}
+                        <option value="{{ param.id }}" {% if request.args.get('parameter_id') == param.id|string %}selected{% endif %}>
+                            {{ param.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Пользователь</label>
+                    <select name="user_id" class="form-select">
+                        <option value="">Все пользователи</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}" {% if request.args.get('user_id') == user.id|string %}selected{% endif %}>
+                            {{ user.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Дата от</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ request.args.get('date_from', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Дата до</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ request.args.get('date_to', '') }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Применить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица истории -->
+    <div class="card">
+        <div class="card-body">
+            {% if logs %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Параметр</th>
+                            <th>Старое значение</th>
+                            <th>Новое значение</th>
+                            <th>Изменил</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.changed_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+                            <td><strong>{{ log.parameter_value.parameter.name }}</strong></td>
+                            <td>
+                                <span class="badge bg-danger">{{ log.old_value or 'N/A' }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">{{ log.new_value or 'N/A' }}</span>
+                            </td>
+                            <td>
+                                <i class="bi bi-person-circle"></i> {{ log.changed_by.username }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Пагинация -->
+            {% if pagination.pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('systems.parameter_history', id=system.id, page=1, **request.args) }}">Первая</a>
+                    </li>
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('systems.parameter_history', id=system.id, page=pagination.prev_num, **request.args) }}">Предыдущая</a>
+                    </li>
+                    
+                    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('systems.parameter_history', id=system.id, page=page_num, **request.args) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('systems.parameter_history', id=system.id, page=pagination.next_num, **request.args) }}">Следующая</a>
+                    </li>
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('systems.parameter_history', id=system.id, page=pagination.pages, **request.args) }}">Последняя</a>
+                    </li>
+                </ul>
+                <p class="text-center text-muted">
+                    Показано {{ (pagination.page - 1) * pagination.per_page + 1 }} - 
+                    {{ pagination.page * pagination.per_page if pagination.has_next else pagination.total }} 
+                    из {{ pagination.total }}
+                </p>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> История изменений пуста
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ system_type.name }} - Satellite CRM{% endblock %}
+{% block page_title %}{{ system_type.name }}{% endblock %}
+{% block page_subtitle %}Вид бортовой системы{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('system_types.list_types') }}" class="btn btn-secondary">← Назад к списку</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                Информация
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="detail-row"><span class="label">ID</span><span class="value">#{{ system_type.id }}</span></div>
+            <div class="detail-row"><span class="label">Название</span><span class="value"><strong>{{ system_type.name }}</strong></span></div>
+            <div class="detail-row"><span class="label">Описание</span><span class="value">{{ system_type.description or '—' }}</span></div>
+            <div class="detail-row"><span class="label">Дата создания</span><span class="value">{{ system_type.created_at.strftime('%d.%m.%Y %H:%M') }}</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                </svg>
+                Параметры
+            </h3>
+        </div>
+        <div class="card-body">
+            {% for param in system_type.parameters %}
+            <div class="detail-row">
+                <span class="label">{{ param.name }}</span>
+                <span class="value"><span class="badge badge-info">{{ param.data_type }}</span></span>
+            </div>
+            {% else %}
+            <p class="hint">Нет параметров</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+            Экземпляры этого вида
+        </h3>
+        {% if current_user.can_manage_systems() %}
+        <a href="{{ url_for('systems.new_system') }}" class="btn btn-sm btn-primary">+ Добавить</a>
+        {% endif %}
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>Серийный номер</th><th>Статус</th><th>Создан</th><th>Действия</th></tr>
+        </thead>
+        <tbody>
+            {% for instance in system_type.instances %}
+            <tr>
+                <td><a href="{{ url_for('systems.view_system', id=instance.id) }}"><strong>{{ instance.serial_number }}</strong></a></td>
+                <td><span class="badge badge-success">{{ instance.status }}</span></td>
+                <td>{{ instance.created_at.strftime('%d.%m.%Y') }}</td>
+                <td><a href="{{ url_for('systems.view_system', id=instance.id) }}" class="btn btn-sm btn-outline">Просмотр</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">Нет экземпляров этого вида</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

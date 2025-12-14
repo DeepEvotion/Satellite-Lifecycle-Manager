@@ -1,0 +1,258 @@
+# English translations for Satellite Lifecycle.
+# Copyright (C) 2025 Satellite Lifecycle
+# This file is distributed under the same license as the Satellite Lifecycle project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Satellite Lifecycle 1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-12-20 18:00+0000\n"
+"PO-Revision-Date: 2025-12-20 18:00+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.12.1\n"
+
+# Basic terms
+msgid "Systems"
+msgstr "Systems"
+
+msgid "System Types"
+msgstr "System Types"
+
+msgid "Events"
+msgstr "Events"
+
+msgid "Reports"
+msgstr "Reports"
+
+msgid "Analytics"
+msgstr "Analytics"
+
+msgid "Users"
+msgstr "Users"
+
+msgid "Settings"
+msgstr "Settings"
+
+# Statuses
+msgid "Active"
+msgstr "Active"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Maintenance"
+msgstr "Maintenance"
+
+msgid "Decommissioned"
+msgstr "Decommissioned"
+
+# Actions
+msgid "Create"
+msgstr "Create"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "View"
+msgstr "View"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Import"
+msgstr "Import"
+
+# Forms
+msgid "Serial Number"
+msgstr "Serial Number"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Created At"
+msgstr "Created At"
+
+msgid "Updated At"
+msgstr "Updated At"
+
+msgid "User"
+msgstr "User"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Role"
+msgstr "Role"
+
+# Messages
+msgid "Successfully created"
+msgstr "Successfully created"
+
+msgid "Successfully updated"
+msgstr "Successfully updated"
+
+msgid "Successfully deleted"
+msgstr "Successfully deleted"
+
+msgid "Error occurred"
+msgstr "Error occurred"
+
+msgid "Access denied"
+msgstr "Access denied"
+
+msgid "Not found"
+msgstr "Not found"
+
+msgid "Invalid data"
+msgstr "Invalid data"
+
+# Navigation
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Register"
+msgstr "Register"
+
+# Languages
+msgid "Language"
+msgstr "Language"
+
+msgid "Language changed to %(language)s"
+msgstr "Language changed to %(language)s"
+
+msgid "Language not supported"
+msgstr "Language not supported"
+
+# Analytics
+msgid "Total Systems"
+msgstr "Total Systems"
+
+msgid "Total Events"
+msgstr "Total Events"
+
+msgid "Active Systems"
+msgstr "Active Systems"
+
+msgid "Systems on Maintenance"
+msgstr "Systems on Maintenance"
+
+msgid "Trends"
+msgstr "Trends"
+
+msgid "Comparison"
+msgstr "Comparison"
+
+msgid "Performance"
+msgstr "Performance"
+
+msgid "Parameters"
+msgstr "Parameters"
+
+# Filters
+msgid "All Types"
+msgstr "All Types"
+
+msgid "All Statuses"
+msgstr "All Statuses"
+
+msgid "Date From"
+msgstr "Date From"
+
+msgid "Date To"
+msgstr "Date To"
+
+msgid "Apply Filters"
+msgstr "Apply Filters"
+
+msgid "Reset Filters"
+msgstr "Reset Filters"
+
+msgid "Quick Filters"
+msgstr "Quick Filters"
+
+msgid "With Events"
+msgstr "With Events"
+
+# Integrations
+msgid "Integrations"
+msgstr "Integrations"
+
+msgid "Slack Integration"
+msgstr "Slack Integration"
+
+msgid "Telegram Bot"
+msgstr "Telegram Bot"
+
+msgid "JIRA Integration"
+msgstr "JIRA Integration"
+
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+msgid "Bot Token"
+msgstr "Bot Token"
+
+msgid "API Token"
+msgstr "API Token"
+
+msgid "Test Connection"
+msgstr "Test Connection"
+
+# Real-time
+msgid "Online Users"
+msgstr "Online Users"
+
+msgid "User is typing..."
+msgstr "User is typing..."
+
+msgid "New Comment"
+msgstr "New Comment"
+
+msgid "Parameter Updated"
+msgstr "Parameter Updated"
+
+msgid "Status Changed"
+msgstr "Status Changed"

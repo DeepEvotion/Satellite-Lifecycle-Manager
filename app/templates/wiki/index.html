@@ -1,0 +1,111 @@
+{% extends "base_new.html" %}
+
+{% block title %}Wiki - База знаний{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-book"></i> Навигация</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('wiki.index') }}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-house"></i> Главная
+                    </a>
+                    <a href="{{ url_for('wiki.new_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-plus-circle"></i> Создать страницу
+                    </a>
+                    <a href="{{ url_for('wiki.search') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-search"></i> Поиск
+                    </a>
+                    <a href="{{ url_for('wiki.recent_changes') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clock-history"></i> Последние изменения
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6>Категории</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for category in categories %}
+                    <a href="{{ url_for('wiki.category', name=category) }}" class="list-group-item list-group-item-action">
+                        {{ category }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <h1 class="mb-4"><i class="bi bi-book"></i> Wiki - База знаний</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3>Добро пожаловать в Wiki!</h3>
+                    <p>Здесь вы можете найти документацию по работе с системой, инструкции и полезные материалы.</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-journal-text"></i> Популярные страницы</h5>
+                            <ul class="list-group">
+                                {% for page in popular_pages %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('wiki.view_page', slug=page.slug) }}">
+                                        {{ page.title }}
+                                    </a>
+                                    <span class="badge bg-primary">{{ page.views }} просмотров</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-clock"></i> Недавно обновленные</h5>
+                            <ul class="list-group">
+                                {% for page in recent_pages %}
+                                <li class="list-group-item">
+                                    <a href="{{ url_for('wiki.view_page', slug=page.slug) }}">
+                                        {{ page.title }}
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ page.updated_at.strftime('%d.%m.%Y %H:%M') }}
+                                        {% if page.updated_by %}
+                                        - {{ page.updated_by.username }}
+                                        {% endif %}
+                                    </small>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-list"></i> Все страницы ({{ all_pages|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for page in all_pages %}
+                        <div class="col-md-6 mb-2">
+                            <a href="{{ url_for('wiki.view_page', slug=page.slug) }}">
+                                <i class="bi bi-file-text"></i> {{ page.title }}
+                            </a>
+                            {% if page.category %}
+                            <span class="badge bg-secondary">{{ page.category }}</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

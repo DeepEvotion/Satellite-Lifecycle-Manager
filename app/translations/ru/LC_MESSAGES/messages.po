@@ -1,0 +1,258 @@
+# Russian translations for Satellite Lifecycle.
+# Copyright (C) 2025 Satellite Lifecycle
+# This file is distributed under the same license as the Satellite Lifecycle project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Satellite Lifecycle 1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-12-20 18:00+0000\n"
+"PO-Revision-Date: 2025-12-20 18:00+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.12.1\n"
+
+# Основные термины
+msgid "Systems"
+msgstr "Системы"
+
+msgid "System Types"
+msgstr "Типы систем"
+
+msgid "Events"
+msgstr "События"
+
+msgid "Reports"
+msgstr "Отчеты"
+
+msgid "Analytics"
+msgstr "Аналитика"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Settings"
+msgstr "Настройки"
+
+# Статусы
+msgid "Active"
+msgstr "Активная"
+
+msgid "Inactive"
+msgstr "Неактивная"
+
+msgid "Maintenance"
+msgstr "Обслуживание"
+
+msgid "Decommissioned"
+msgstr "Списана"
+
+# Действия
+msgid "Create"
+msgstr "Создать"
+
+msgid "Edit"
+msgstr "Редактировать"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "View"
+msgstr "Просмотр"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Filter"
+msgstr "Фильтр"
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "Import"
+msgstr "Импорт"
+
+# Формы
+msgid "Serial Number"
+msgstr "Серийный номер"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Created At"
+msgstr "Создано"
+
+msgid "Updated At"
+msgstr "Обновлено"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Role"
+msgstr "Роль"
+
+# Сообщения
+msgid "Successfully created"
+msgstr "Успешно создано"
+
+msgid "Successfully updated"
+msgstr "Успешно обновлено"
+
+msgid "Successfully deleted"
+msgstr "Успешно удалено"
+
+msgid "Error occurred"
+msgstr "Произошла ошибка"
+
+msgid "Access denied"
+msgstr "Доступ запрещен"
+
+msgid "Not found"
+msgstr "Не найдено"
+
+msgid "Invalid data"
+msgstr "Неверные данные"
+
+# Навигация
+msgid "Dashboard"
+msgstr "Панель управления"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Logout"
+msgstr "Выход"
+
+msgid "Login"
+msgstr "Вход"
+
+msgid "Register"
+msgstr "Регистрация"
+
+# Языки
+msgid "Language"
+msgstr "Язык"
+
+msgid "Language changed to %(language)s"
+msgstr "Язык изменен на %(language)s"
+
+msgid "Language not supported"
+msgstr "Язык не поддерживается"
+
+# Аналитика
+msgid "Total Systems"
+msgstr "Всего систем"
+
+msgid "Total Events"
+msgstr "Всего событий"
+
+msgid "Active Systems"
+msgstr "Активных систем"
+
+msgid "Systems on Maintenance"
+msgstr "Систем на обслуживании"
+
+msgid "Trends"
+msgstr "Тренды"
+
+msgid "Comparison"
+msgstr "Сравнение"
+
+msgid "Performance"
+msgstr "Производительность"
+
+msgid "Parameters"
+msgstr "Параметры"
+
+# Фильтры
+msgid "All Types"
+msgstr "Все типы"
+
+msgid "All Statuses"
+msgstr "Все статусы"
+
+msgid "Date From"
+msgstr "Дата с"
+
+msgid "Date To"
+msgstr "Дата по"
+
+msgid "Apply Filters"
+msgstr "Применить фильтры"
+
+msgid "Reset Filters"
+msgstr "Сбросить фильтры"
+
+msgid "Quick Filters"
+msgstr "Быстрые фильтры"
+
+msgid "With Events"
+msgstr "С событиями"
+
+# Интеграции
+msgid "Integrations"
+msgstr "Интеграции"
+
+msgid "Slack Integration"
+msgstr "Интеграция со Slack"
+
+msgid "Telegram Bot"
+msgstr "Telegram бот"
+
+msgid "JIRA Integration"
+msgstr "Интеграция с JIRA"
+
+msgid "Webhook URL"
+msgstr "URL вебхука"
+
+msgid "Bot Token"
+msgstr "Токен бота"
+
+msgid "API Token"
+msgstr "API токен"
+
+msgid "Test Connection"
+msgstr "Проверить соединение"
+
+# Real-time
+msgid "Online Users"
+msgstr "Пользователи онлайн"
+
+msgid "User is typing..."
+msgstr "Пользователь печатает..."
+
+msgid "New Comment"
+msgstr "Новый комментарий"
+
+msgid "Parameter Updated"
+msgstr "Параметр обновлен"
+
+msgid "Status Changed"
+msgstr "Статус изменен"

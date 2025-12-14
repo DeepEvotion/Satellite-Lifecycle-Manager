@@ -1,0 +1,21 @@
+{
+    "database": {
+        "type": "sqlite",
+        "sqlite": {
+            "path": "satellite_lifecycle.db"
+        },
+        "postgresql": {
+            "host": "localhost",
+            "port": 5432,
+            "database": "satellite_lifecycle",
+            "username": "user",
+            "password": "password"
+        }
+    },
+    "server": {
+        "host": "127.0.0.1",
+        "port": 5000,
+        "debug": true
+    },
+    "secret_key": "change-this-in-production-use-strong-random-key"
+}

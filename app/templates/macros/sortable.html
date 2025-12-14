@@ -1,0 +1,18 @@
+{% macro sortable_header(field, title, current_sort, current_order) %}
+{% set sort = current_sort or '' %}
+{% set order = current_order or '' %}
+<th>
+    <a href="?sort={{ field }}&order={{ 'asc' if sort == field and order == 'desc' else 'desc' }}{% if request.query_string %}{% set qs = request.query_string.decode() %}{% if qs %}{% set clean_qs = qs | replace('sort=' + sort, '') | replace('order=' + order, '') | replace('&&', '&') %}{% if clean_qs and not clean_qs.startswith('&') %}&{{ clean_qs }}{% elif clean_qs.startswith('&') %}{{ clean_qs }}{% endif %}{% endif %}{% endif %}">
+        {{ title }}
+        {% if sort == field %}
+            {% if order == 'asc' %}
+                <i class="bi bi-arrow-up"></i>
+            {% else %}
+                <i class="bi bi-arrow-down"></i>
+            {% endif %}
+        {% else %}
+            <i class="bi bi-arrow-down-up text-muted"></i>
+        {% endif %}
+    </a>
+</th>
+{% endmacro %}

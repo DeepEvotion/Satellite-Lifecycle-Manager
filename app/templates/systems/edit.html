@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование: {{ system.serial_number }} - Satellite CRM{% endblock %}
+{% block page_title %}Редактирование параметров{% endblock %}
+{% block page_subtitle %}{{ system.serial_number }} — {{ system.system_type.name }}{% endblock %}
+
+{% block header_actions %}
+<div class="quick-actions">
+    <a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-secondary">← Назад к системе</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            Информация о системе
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="detail-row">
+            <span class="label">Серийный номер</span>
+            <span class="value"><strong>{{ system.serial_number }}</strong></span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Вид системы</span>
+            <span class="value">{{ system.system_type.name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Статус</span>
+            <span class="value"><span class="badge badge-success">{{ system.status }}</span></span>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            </svg>
+            Редактирование параметров
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('systems.edit_system', id=system.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            {% if system.parameter_values %}
+            <div class="form-row">
+            {% for pv in system.parameter_values %}
+                <div class="form-group">
+                    <label for="param_{{ pv.system_parameter_id }}">
+                        {{ pv.parameter.name }} 
+                        <span class="hint">({{ pv.parameter.data_type }})</span>
+                    </label>
+                    <input type="text" id="param_{{ pv.system_parameter_id }}" 
+                           name="param_{{ pv.system_parameter_id }}" 
+                           value="{{ pv.value or '' }}"
+                           placeholder="Введите значение">
+                </div>
+                {% if loop.index % 2 == 0 and not loop.last %}
+            </div>
+            <div class="form-row">
+                {% endif %}
+            {% endfor %}
+            </div>
+            {% else %}
+            <p class="hint">У этой системы нет параметров для редактирования</p>
+            {% endif %}
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Сохранить изменения</button>
+                <a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base_new.html" %}
+
+{% block title %}ML Dashboard - Машинное обучение{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4"><i class="bi bi-robot"></i> ML Dashboard - Предиктивная аналитика</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Всего систем</h5>
+                    <h2>{{ total_systems }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Высокий риск</h5>
+                    <h2>{{ high_risk_systems|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Аномалии</h5>
+                    <h2>{{ anomalies|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Модель обучена</h5>
+                    <h2><i class="bi bi-check-circle"></i></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Системы с высоким риском отказа</h5>
+                </div>
+                <div class="card-body">
+                    {% if high_risk_systems %}
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Система</th>
+                                <th>Вероятность отказа</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in high_risk_systems %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('systems.view_system', id=item.system.id) }}">
+                                        {{ item.system.serial_number }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger">{{ (item.probability * 100)|round(1) }}%</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('ml.get_recommendations', system_id=item.system.id) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        Рекомендации
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted">Нет систем с высоким риском</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up"></i> Обнаруженные аномалии</h5>
+                </div>
+                <div class="card-body">
+                    {% if anomalies %}
+                    <ul class="list-group">
+                        {% for system in anomalies %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('systems.view_system', id=system.id) }}">
+                                {{ system.serial_number }} - {{ system.system_type.name }}
+                            </a>
+                            <span class="badge bg-warning">Аномалия</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">Аномалий не обнаружено</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-gear"></i> Управление моделью</h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary" onclick="trainModel()">
+                        <i class="bi bi-arrow-repeat"></i> Переобучить модель
+                    </button>
+                    <a href="{{ url_for('ml.health_predictions') }}" class="btn btn-info">
+                        <i class="bi bi-graph-up-arrow"></i> Все предсказания
+                    </a>
+                    <a href="{{ url_for('ml.view_clusters') }}" class="btn btn-secondary">
+                        <i class="bi bi-diagram-3"></i> Кластеры систем
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function trainModel() {
+    if (!confirm('Переобучить модель? Это может занять несколько минут.')) {
+        return;
+    }
+    
+    fetch('{{ url_for("ml.train_model") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Модель успешно обучена! Точность: ' + (data.accuracy * 100).toFixed(1) + '%');
+            location.reload();
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Ошибка: ' + error);
+    });
+}
+</script>
+{% endblock %}

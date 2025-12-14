@@ -1,0 +1,67 @@
+{% extends "base_new.html" %}
+
+{% block title %}Теги{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-tags"></i> Теги систем</h2>
+        {% if current_user.has_role(['admin', 'senior_engineer']) %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTagModal">
+            <i class="bi bi-plus-circle"></i> Создать тег
+        </button>
+        {% endif %}
+    </div>
+
+    {% if tags %}
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-3">
+                {% for tag in tags %}
+                <a href="{{ url_for('tags.tag_systems', tag_id=tag.id) }}" 
+                   class="btn btn-outline-secondary"
+                   style="border-color: {{ tag.color }}; color: {{ tag.color }};">
+                    <i class="bi bi-tag"></i> {{ tag.name }}
+                    <span class="badge" style="background-color: {{ tag.color }};">
+                        {{ tag_usage.get(tag.id, 0) }}
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Тегов пока нет
+    </div>
+    {% endif %}
+</div>
+
+<!-- Модальное окно создания тега -->
+<div class="modal fade" id="createTagModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Создать тег</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('tags.create_tag') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Название *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="color" class="form-label">Цвет</label>
+                        <input type="color" class="form-control" id="color" name="color" value="#6c757d">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

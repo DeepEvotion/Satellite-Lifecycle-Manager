@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Напоминания - Satellite CRM{% endblock %}
+{% block page_title %}Напоминания{% endblock %}
+{% block page_subtitle %}Управление напоминаниями о техническом обслуживании{% endblock %}
+
+{% block content %}
+<div class="tabs">
+    <a href="{{ url_for('reminders.list_reminders', type='upcoming') }}" class="tab {% if filter_type == 'upcoming' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Предстоящие
+        {% if upcoming_count %}<span class="badge badge-info">{{ upcoming_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('reminders.list_reminders', type='overdue') }}" class="tab {% if filter_type == 'overdue' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Просроченные
+        {% if overdue_count %}<span class="badge badge-danger">{{ overdue_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('reminders.list_reminders', type='completed') }}" class="tab {% if filter_type == 'completed' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Выполненные
+    </a>
+    <a href="{{ url_for('reminders.list_reminders', type='all') }}" class="tab {% if filter_type == 'all' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        Все
+    </a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Система</th>
+                <th>Тип</th>
+                <th>Название</th>
+                <th>Срок</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reminder in reminders %}
+            <tr class="{% if not reminder.is_completed and reminder.due_date < now %}overdue-row{% endif %}">
+                <td>
+                    <a href="{{ url_for('systems.view_system', id=reminder.system_instance.id) }}">
+                        <strong>{{ reminder.system_instance.serial_number }}</strong>
+                    </a>
+                </td>
+                <td><span class="badge badge-secondary">{{ reminder_types.get(reminder.reminder_type, reminder.reminder_type) }}</span></td>
+                <td>{{ reminder.title }}</td>
+                <td>{{ reminder.due_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    {% if reminder.is_completed %}
+                    <span class="status-badge status-completed">Выполнено</span>
+                    {% elif reminder.due_date < now %}
+                    <span class="status-badge status-overdue">Просрочено</span>
+                    {% else %}
+                    <span class="status-badge status-pending">Ожидает</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="btn-group">
+                        {% if not reminder.is_completed %}
+                        <form method="POST" action="{{ url_for('reminders.complete_reminder', reminder_id=reminder.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success">Выполнено</button>
+                        </form>
+                        {% endif %}
+                        {% if current_user.can_manage_systems() %}
+                        <form method="POST" action="{{ url_for('reminders.delete_reminder', reminder_id=reminder.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить напоминание?')">Удалить</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                        </svg>
+                        <h3>Нет напоминаний</h3>
+                        <p>Напоминания появятся здесь после создания</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

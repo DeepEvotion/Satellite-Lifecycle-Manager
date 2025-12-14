@@ -1,0 +1,73 @@
+{% extends "base_new.html" %}
+
+{% block title %}Шаблоны систем{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-earmark-text"></i> Шаблоны систем</h2>
+        <a href="{{ url_for('templates.create_template') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Создать шаблон
+        </a>
+    </div>
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#public">Публичные</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#my">Мои шаблоны</a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="public">
+            {% if templates %}
+            <div class="row">
+                {% for template in templates %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ template.name }}</h5>
+                            <p class="card-text text-muted">{{ template.description or 'Без описания' }}</p>
+                            <p><small>Тип: <strong>{{ template.system_type.name }}</strong></small></p>
+                            <p><small>Использований: {{ template.usage_count }}</small></p>
+                            <a href="{{ url_for('templates.template_detail', template_id=template.id) }}" 
+                               class="btn btn-sm btn-primary">Использовать</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Публичных шаблонов пока нет</p>
+            {% endif %}
+        </div>
+
+        <div class="tab-pane fade" id="my">
+            {% if my_templates %}
+            <div class="row">
+                {% for template in my_templates %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ template.name }}</h5>
+                            <p class="card-text text-muted">{{ template.description or 'Без описания' }}</p>
+                            <p><small>Тип: <strong>{{ template.system_type.name }}</strong></small></p>
+                            <span class="badge bg-{{ 'success' if template.is_public else 'secondary' }}">
+                                {{ 'Публичный' if template.is_public else 'Приватный' }}
+                            </span>
+                            <a href="{{ url_for('templates.template_detail', template_id=template.id) }}" 
+                               class="btn btn-sm btn-primary mt-2">Использовать</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">У вас пока нет шаблонов</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

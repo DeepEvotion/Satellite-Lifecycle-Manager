@@ -1,0 +1,170 @@
+{% extends "base_new.html" %}
+
+{% block title %}Kanban доска{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4"><i class="bi bi-kanban"></i> Kanban доска</h1>
+    
+    <div class="kanban-board">
+        <div class="row">
+            {% for status_code, status_info in systems_by_status.items() %}
+            <div class="col-md-2 kanban-column">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            {{ status_info.name }}
+                            <span class="badge bg-light text-dark float-end">{{ status_info.count }}</span>
+                        </h6>
+                    </div>
+                    <div class="card-body kanban-column-body" data-status="{{ status_code }}">
+                        {% for system in status_info.systems %}
+                        <div class="kanban-card" draggable="true" data-system-id="{{ system.id }}">
+                            <div class="card mb-2">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title mb-1">
+                                        <a href="{{ url_for('systems.view_system', id=system.id) }}" target="_blank">
+                                            {{ system.serial_number }}
+                                        </a>
+                                    </h6>
+                                    <p class="card-text small text-muted mb-0">
+                                        {{ system.system_type.name }}
+                                    </p>
+                                    <p class="card-text small">
+                                        <i class="bi bi-calendar"></i> {{ system.created_at.strftime('%d.%m.%Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.kanban-board {
+    overflow-x: auto;
+}
+
+.kanban-column {
+    min-width: 250px;
+}
+
+.kanban-column-body {
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.kanban-card {
+    cursor: move;
+}
+
+.kanban-card.dragging {
+    opacity: 0.5;
+}
+
+.kanban-column-body.drag-over {
+    background-color: #f0f0f0;
+}
+</style>
+
+<script>
+// Drag and Drop функциональность
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.kanban-card');
+    const columns = document.querySelectorAll('.kanban-column-body');
+    
+    // Drag start
+    cards.forEach(card => {
+        card.addEventListener('dragstart', function(e) {
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        });
+        
+        card.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+        });
+    });
+    
+    // Drop zones
+    columns.forEach(column => {
+        column.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+        
+        column.addEventListener('dragleave', function() {
+            this.classList.remove('drag-over');
+        });
+        
+        column.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            const draggingCard = document.querySelector('.dragging');
+            if (draggingCard) {
+                const systemId = draggingCard.dataset.systemId;
+                const newStatus = this.dataset.status;
+                
+                // Отправить запрос на сервер
+                fetch('/kanban/move', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        system_id: systemId,
+                        new_status: newStatus
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Переместить карточку
+                        this.appendChild(draggingCard);
+                        
+                        // Показать уведомление
+                        showToast(data.message, 'success');
+                        
+                        // Обновить счетчики
+                        updateCounters();
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Ошибка при перемещении', 'error');
+                    console.error(error);
+                });
+            }
+        });
+    });
+    
+    function updateCounters() {
+        columns.forEach(column => {
+            const count = column.querySelectorAll('.kanban-card').length;
+            const badge = column.closest('.card').querySelector('.badge');
+            if (badge) {
+                badge.textContent = count;
+            }
+        });
+    }
+    
+    function showToast(message, type) {
+        // Используем функцию из base_new.html
+        if (typeof window.showToast === 'function') {
+            window.showToast(message, type);
+        } else {
+            alert(message);
+        }
+    }
+});
+</script>
+{% endblock %}

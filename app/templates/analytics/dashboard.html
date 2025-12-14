@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Аналитика - Satellite CRM{% endblock %}
+{% block page_title %}Расширенная аналитика{% endblock %}
+{% block page_subtitle %}Детальный анализ данных и трендов{% endblock %}
+
+{% block header_actions %}
+<div class="btn-group">
+    <a href="{{ url_for('analytics.trends') }}" class="btn btn-outline-primary">Тренды</a>
+    <a href="{{ url_for('analytics.comparison') }}" class="btn btn-outline-primary">Сравнение</a>
+    <a href="{{ url_for('analytics.performance') }}" class="btn btn-outline-primary">Производительность</a>
+    <a href="{{ url_for('analytics.parameters_analysis') }}" class="btn btn-outline-primary">Параметры</a>
+</div>
+<a href="{{ url_for('analytics.export_analytics', format='pdf') }}" class="btn btn-success">
+    <i class="bi bi-file-pdf"></i> Экспорт PDF
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-grid">
+    <!-- Основные метрики -->
+    <div class="metrics-row">
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="bi bi-gear"></i>
+            </div>
+            <div class="metric-content">
+                <h3 id="total-systems">-</h3>
+                <p>Всего систем</p>
+                <span class="metric-change" id="systems-change">-</span>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="metric-content">
+                <h3 id="total-events">-</h3>
+                <p>Всего событий</p>
+                <span class="metric-change" id="events-change">-</span>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="metric-content">
+                <h3 id="active-systems">-</h3>
+                <p>Активных систем</p>
+                <span class="metric-change" id="active-change">-</span>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="metric-content">
+                <h3 id="maintenance-systems">-</h3>
+                <p>На обслуживании</p>
+                <span class="metric-change" id="maintenance-change">-</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Графики -->
+    <div class="charts-row">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4>Создание систем по месяцам</h4>
+                <div class="chart-controls">
+                    <select id="systems-period">
+                        <option value="12">12 месяцев</option>
+                        <option value="6">6 месяцев</option>
+                        <option value="3">3 месяца</option>
+                    </select>
+                </div>
+            </div>
+            <canvas id="systems-chart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4>События по дням</h4>
+                <div class="chart-controls">
+                    <select id="events-period">
+                        <option value="30">30 дней</option>
+                        <option value="14">14 дней</option>
+                        <option value="7">7 дней</option>
+                    </select>
+                </div>
+            </div>
+            <canvas id="events-chart"></canvas>
+        </div>
+    </div>
+    
+    <div class="charts-row">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4>Распределение по статусам</h4>
+            </div>
+            <canvas id="status-chart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4>Топ систем по активности</h4>
+            </div>
+            <div id="top-systems-list" class="list-container">
+                <!-- Будет заполнено через JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация графиков
+    initializeCharts();
+    loadMetrics();
+    
+    // Обработчики изменения периодов
+    document.getElementById('systems-period').addEventListener('change', function() {
+        updateSystemsChart(this.value);
+    });
+    
+    document.getElementById('events-period').addEventListener('change', function() {
+        updateEventsChart(this.value);
+    });
+});
+
+function initializeCharts() {
+    // График создания систем
+    const systemsCtx = document.getElementById('systems-chart').getContext('2d');
+    window.systemsChart = new Chart(systemsCtx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Системы',
+                data: [],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // График событий
+    const eventsCtx = document.getElementById('events-chart').getContext('2d');
+    window.eventsChart = new Chart(eventsCtx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'События',
+                data: [],
+                backgroundColor: '#28a745'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // График статусов
+    const statusCtx = document.getElementById('status-chart').getContext('2d');
+    window.statusChart = new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [],
+            datasets: [{
+                data: [],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545',
+                    '#6c757d'
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+    
+    // Загружаем данные
+    updateSystemsChart(12);
+    updateEventsChart(30);
+    updateStatusChart();
+}
+
+function loadMetrics() {
+    // Загрузка основных метрик через API
+    fetch('/api/v1/analytics/metrics')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('total-systems').textContent = data.total_systems || 0;
+            document.getElementById('total-events').textContent = data.total_events || 0;
+            document.getElementById('active-systems').textContent = data.active_systems || 0;
+            document.getElementById('maintenance-systems').textContent = data.maintenance_systems || 0;
+            
+            // Обновляем изменения
+            updateMetricChange('systems-change', data.systems_change);
+            updateMetricChange('events-change', data.events_change);
+            updateMetricChange('active-change', data.active_change);
+            updateMetricChange('maintenance-change', data.maintenance_change);
+        })
+        .catch(error => console.error('Error loading metrics:', error));
+}
+
+function updateMetricChange(elementId, change) {
+    const element = document.getElementById(elementId);
+    if (change > 0) {
+        element.textContent = `+${change}%`;
+        element.className = 'metric-change positive';
+    } else if (change < 0) {
+        element.textContent = `${change}%`;
+        element.className = 'metric-change negative';
+    } else {
+        element.textContent = '0%';
+        element.className = 'metric-change neutral';
+    }
+}
+
+function updateSystemsChart(months) {
+    fetch(`{{ url_for('analytics.chart_data', chart_type='systems_by_month') }}?months=${months}`)
+        .then(response => response.json())
+        .then(data => {
+            window.systemsChart.data.labels = data.map(item => item.period);
+            window.systemsChart.data.datasets[0].data = data.map(item => item.count);
+            window.systemsChart.update();
+        })
+        .catch(error => console.error('Error updating systems chart:', error));
+}
+
+function updateEventsChart(days) {
+    fetch(`{{ url_for('analytics.chart_data', chart_type='events_by_day') }}?days=${days}`)
+        .then(response => response.json())
+        .then(data => {
+            window.eventsChart.data.labels = data.map(item => item.date);
+            window.eventsChart.data.datasets[0].data = data.map(item => item.count);
+            window.eventsChart.update();
+        })
+        .catch(error => console.error('Error updating events chart:', error));
+}
+
+function updateStatusChart() {
+    fetch('{{ url_for("analytics.chart_data", chart_type="status_distribution") }}')
+        .then(response => response.json())
+        .then(data => {
+            window.statusChart.data.labels = data.map(item => item.status);
+            window.statusChart.data.datasets[0].data = data.map(item => item.count);
+            window.statusChart.update();
+        })
+        .catch(error => console.error('Error updating status chart:', error));
+}
+</script>
+{% endblock %}

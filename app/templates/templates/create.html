@@ -1,0 +1,53 @@
+{% extends "base_new.html" %}
+
+{% block title %}Создать шаблон{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="bi bi-file-earmark-text"></i> Создать шаблон системы</h2>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Название шаблона *</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Описание</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="system_type_id" class="form-label">Тип системы *</label>
+                    <select class="form-select" id="system_type_id" name="system_type_id" required>
+                        <option value="">Выберите тип</option>
+                        {% for st in system_types %}
+                        <option value="{{ st.id }}">{{ st.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_public" name="is_public" checked>
+                        <label class="form-check-label" for="is_public">
+                            Публичный шаблон (доступен всем)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Создать
+                    </button>
+                    <a href="{{ url_for('templates.list_templates') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

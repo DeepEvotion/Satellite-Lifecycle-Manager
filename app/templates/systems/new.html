@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Новая система - Satellite CRM{% endblock %}
+{% block page_title %}Добавить систему{% endblock %}
+{% block page_subtitle %}Создание нового экземпляра бортовой системы{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('systems.list_systems') }}" class="btn btn-secondary">← Назад к списку</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+            Информация о системе
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('systems.new_system') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="serial_number">Серийный номер</label>
+                    <input type="text" id="serial_number" name="serial_number" placeholder="Например: SN-2024-001" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="system_type_id">Вид системы</label>
+                    <select id="system_type_id" name="system_type_id" required onchange="loadParameters()">
+                        <option value="">Выберите вид системы</option>
+                        {% for st in system_types %}
+                        <option value="{{ st.id }}">{{ st.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div id="parameters-container">
+                <div class="card-header" style="margin: 24px -28px; padding: 16px 28px; background: var(--bg);">
+                    <h3 class="card-title">Параметры</h3>
+                </div>
+                <p class="hint">Выберите вид системы для отображения параметров</p>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Создать систему</button>
+                <a href="{{ url_for('systems.list_systems') }}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function loadParameters() {
+    const typeId = document.getElementById('system_type_id').value;
+    const container = document.getElementById('parameters-container');
+    
+    if (!typeId) {
+        container.innerHTML = `
+            <div class="card-header" style="margin: 24px -28px; padding: 16px 28px; background: var(--bg);">
+                <h3 class="card-title">Параметры</h3>
+            </div>
+            <p class="hint">Выберите вид системы для отображения параметров</p>
+        `;
+        return;
+    }
+    
+    fetch(`/systems/api/parameters/${typeId}`)
+        .then(response => response.json())
+        .then(data => {
+            let html = `
+                <div class="card-header" style="margin: 24px -28px; padding: 16px 28px; background: var(--bg);">
+                    <h3 class="card-title">Параметры</h3>
+                </div>
+            `;
+            if (data.parameters.length === 0) {
+                html += '<p class="hint">У этого вида системы нет параметров</p>';
+            } else {
+                html += '<div class="form-row">';
+                data.parameters.forEach((param, index) => {
+                    html += `
+                        <div class="form-group">
+                            <label for="param_${param.id}">${param.name} <span class="hint">(${param.data_type})</span></label>
+                            <input type="text" id="param_${param.id}" name="param_${param.id}" placeholder="Введите значение">
+                        </div>
+                    `;
+                    if ((index + 1) % 2 === 0 && index < data.parameters.length - 1) {
+                        html += '</div><div class="form-row">';
+                    }
+                });
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        });
+}
+</script>
+{% endblock %}

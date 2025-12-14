@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Виды систем - Satellite CRM{% endblock %}
+{% block page_title %}Виды систем{% endblock %}
+{% block page_subtitle %}Управление типами бортовых систем{% endblock %}
+
+{% block header_actions %}
+{% if current_user.can_manage_system_types() %}
+<a href="{{ url_for('system_types.new_type') }}" class="btn btn-primary">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Добавить вид
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Параметров</th>
+                <th>Экземпляров</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for st in system_types %}
+            <tr>
+                <td><span class="badge badge-secondary">#{{ st.id }}</span></td>
+                <td><strong>{{ st.name }}</strong></td>
+                <td>{{ st.description or '—' }}</td>
+                <td><span class="badge badge-info">{{ st.parameters.count() }}</span></td>
+                <td><span class="badge badge-success">{{ st.instances.count() }}</span></td>
+                <td>
+                    <a href="{{ url_for('system_types.view_type', id=st.id) }}" class="btn btn-sm btn-outline">Просмотр</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                        </svg>
+                        <h3>Нет видов систем</h3>
+                        <p>Создайте первый вид системы для начала работы</p>
+                        {% if current_user.can_manage_system_types() %}
+                        <a href="{{ url_for('system_types.new_type') }}" class="btn btn-primary">Добавить вид</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base_new.html" %}
+
+{% block title %}Создать правило Workflow{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="bi bi-diagram-3"></i> Создать правило автоматизации</h2>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Название правила *</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Описание</label>
+                    <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="priority" class="form-label">Приоритет</label>
+                    <input type="number" class="form-control" id="priority" name="priority" value="0">
+                    <small class="text-muted">Чем выше число, тем выше приоритет</small>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                        <label class="form-check-label" for="is_active">
+                            Активно
+                        </label>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5>Триггер (Когда выполнять)</h5>
+                <div class="mb-3">
+                    <label for="trigger_type" class="form-label">Тип триггера *</label>
+                    <select class="form-select" id="trigger_type" name="trigger_type" required>
+                        <option value="status_change">Изменение статуса</option>
+                        <option value="parameter_change">Изменение параметра</option>
+                        <option value="event_created">Создание события</option>
+                    </select>
+                </div>
+
+                <div id="trigger_conditions">
+                    <!-- Условия триггера будут добавлены через JS -->
+                </div>
+
+                <hr>
+
+                <h5>Действие (Что делать)</h5>
+                <div class="mb-3">
+                    <label for="action_type" class="form-label">Тип действия *</label>
+                    <select class="form-select" id="action_type" name="action_type" required>
+                        <option value="send_notification">Отправить уведомление</option>
+                        <option value="create_event">Создать событие</option>
+                        <option value="change_status">Изменить статус</option>
+                    </select>
+                </div>
+
+                <div id="action_params">
+                    <!-- Параметры действия будут добавлены через JS -->
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Создать
+                    </button>
+                    <a href="{{ url_for('workflow.list_rules') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Простая форма без динамических полей - можно расширить позже
+document.getElementById('trigger_type').addEventListener('change', function() {
+    const container = document.getElementById('trigger_conditions');
+    container.innerHTML = '<p class="text-muted">Настройте условия триггера в JSON формате</p>';
+});
+
+document.getElementById('action_type').addEventListener('change', function() {
+    const container = document.getElementById('action_params');
+    const type = this.value;
+    
+    if (type === 'send_notification') {
+        container.innerHTML = `
+            <div class="mb-3">
+                <label class="form-label">Сообщение</label>
+                <textarea class="form-control" name="notification_message" rows="2"></textarea>
+            </div>
+        `;
+    } else if (type === 'create_event') {
+        container.innerHTML = `
+            <div class="mb-3">
+                <label class="form-label">Тип события</label>
+                <input type="text" class="form-control" name="event_type">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Описание</label>
+                <textarea class="form-control" name="event_description" rows="2"></textarea>
+            </div>
+        `;
+    } else if (type === 'change_status') {
+        container.innerHTML = `
+            <div class="mb-3">
+                <label class="form-label">Новый статус</label>
+                <select class="form-select" name="new_status">
+                    <option value="design">Design</option>
+                    <option value="production">Production</option>
+                    <option value="testing">Testing</option>
+                    <option value="ready">Ready</option>
+                    <option value="operational">Operational</option>
+                    <option value="decommissioned">Decommissioned</option>
+                </select>
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

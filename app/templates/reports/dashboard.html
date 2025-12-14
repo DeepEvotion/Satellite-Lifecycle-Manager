@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Отчёты - Satellite CRM{% endblock %}
+{% block page_title %}Отчёты и статистика{% endblock %}
+{% block page_subtitle %}Аналитика по бортовым системам{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_system_types }}</div>
+            <div class="stat-label">Видов систем</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_systems }}</div>
+            <div class="stat-label">Экземпляров</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_events }}</div>
+            <div class="stat-label">Событий</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Пользователей</div>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card chart-card">
+        <div class="card-header">
+            <h3 class="card-title">Системы по видам</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="systemsByTypeChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card chart-card">
+        <div class="card-header">
+            <h3 class="card-title">Системы по статусам</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="systemsByStatusChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card chart-card">
+        <div class="card-header">
+            <h3 class="card-title">Активность по пользователям</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="eventsByUserChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card chart-card">
+        <div class="card-header">
+            <h3 class="card-title">События за последние 30 дней</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="eventsByDayChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card chart-card chart-card-wide">
+        <div class="card-header">
+            <h3 class="card-title">Создание систем по месяцам</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="systemsByMonthChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% if overdue_reminders %}
+<div class="card alert-card">
+    <div class="card-header">
+        <h3 class="card-title" style="color: var(--danger);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Просроченные напоминания ({{ overdue_reminders|length }})
+        </h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>Система</th><th>Напоминание</th><th>Срок</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+            {% for r in overdue_reminders %}
+            <tr class="overdue-row">
+                <td><a href="{{ url_for('systems.view_system', id=r.system_instance.id) }}"><strong>{{ r.system_instance.serial_number }}</strong></a></td>
+                <td>{{ r.title }}</td>
+                <td>{{ r.due_date.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('reminders.complete_reminder', reminder_id=r.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-success">Выполнено</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if upcoming_reminders %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Ближайшие напоминания
+        </h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>Система</th><th>Напоминание</th><th>Срок</th></tr>
+        </thead>
+        <tbody>
+            {% for r in upcoming_reminders %}
+            <tr>
+                <td><a href="{{ url_for('systems.view_system', id=r.system_instance.id) }}"><strong>{{ r.system_instance.serial_number }}</strong></a></td>
+                <td>{{ r.title }}</td>
+                <td>{{ r.due_date.strftime('%d.%m.%Y %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Последние события
+        </h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>Дата</th><th>Система</th><th>Описание</th><th>Пользователь</th></tr>
+        </thead>
+        <tbody>
+            {% for event in recent_events %}
+            <tr>
+                <td>{{ event.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td><a href="{{ url_for('systems.view_system', id=event.system_instance.id) }}"><strong>{{ event.system_instance.serial_number }}</strong></a></td>
+                <td>{{ event.description[:50] }}{% if event.description|length > 50 %}...{% endif %}</td>
+                <td><span class="badge badge-info">{{ event.created_by.username }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">Нет событий</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6'];
+const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } } }
+};
+
+new Chart(document.getElementById('systemsByTypeChart'), {
+    type: 'doughnut',
+    data: {
+        labels: [{% for name, count in systems_by_type %}'{{ name }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{ data: [{% for name, count in systems_by_type %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}], backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: { ...chartOptions, cutout: '65%' }
+});
+
+new Chart(document.getElementById('systemsByStatusChart'), {
+    type: 'pie',
+    data: {
+        labels: [{% for status, count in systems_by_status %}'{{ status }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{ data: [{% for status, count in systems_by_status %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}], backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: chartOptions
+});
+
+new Chart(document.getElementById('eventsByUserChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for username, count in events_by_user %}'{{ username }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{ label: 'События', data: [{% for username, count in events_by_user %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}], backgroundColor: '#6366f1', borderRadius: 8 }]
+    },
+    options: { ...chartOptions, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+
+new Chart(document.getElementById('eventsByDayChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for date, count in events_by_day %}'{{ date }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{ label: 'События', data: [{% for date, count in events_by_day %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}], borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)', fill: true, tension: 0.4, pointBackgroundColor: '#6366f1' }]
+    },
+    options: { ...chartOptions, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { ticks: { maxRotation: 45 } } } }
+});
+
+new Chart(document.getElementById('systemsByMonthChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for month, count in systems_by_month %}'{{ month }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{ label: 'Создано систем', data: [{% for month, count in systems_by_month %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}], backgroundColor: '#10b981', borderRadius: 8 }]
+    },
+    options: { ...chartOptions, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+</script>
+{% endblock %}

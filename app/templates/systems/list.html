@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% from "macros/sortable.html" import sortable_header %}
+
+{% block title %}Системы - Satellite CRM{% endblock %}
+{% block page_title %}Экземпляры систем{% endblock %}
+{% block page_subtitle %}Управление бортовыми системами спутников{% endblock %}
+
+{% block header_actions %}
+{% if current_user.can_manage_systems() %}
+<a href="{{ url_for('systems.new_system') }}" class="btn btn-primary">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Добавить систему
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Расширенные фильтры -->
+<div class="filters-panel">
+    <form method="GET" action="{{ url_for('systems.list_systems') }}" class="filters-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Поиск:</label>
+                <input type="text" name="q" value="{{ request.args.get('q', '') }}" 
+                       placeholder="Серийный номер, тип системы...">
+            </div>
+            
+            <div class="filter-group">
+                <label>Тип системы:</label>
+                <select name="system_type_id">
+                    <option value="">Все типы</option>
+                    {% for type in system_types %}
+                    <option value="{{ type.id }}" 
+                            {% if request.args.get('system_type_id')|int == type.id %}selected{% endif %}>
+                        {{ type.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Статус:</label>
+                <select name="status">
+                    <option value="">Все статусы</option>
+                    <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>Активная</option>
+                    <option value="maintenance" {% if request.args.get('status') == 'maintenance' %}selected{% endif %}>Обслуживание</option>
+                    <option value="inactive" {% if request.args.get('status') == 'inactive' %}selected{% endif %}>Неактивная</option>
+                    <option value="decommissioned" {% if request.args.get('status') == 'decommissioned' %}selected{% endif %}>Списана</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Дата создания:</label>
+                <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}">
+                <span>до</span>
+                <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}">
+            </div>
+        </div>
+        
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Применить фильтры</button>
+            <a href="{{ url_for('systems.list_systems') }}" class="btn btn-secondary">Сбросить</a>
+            
+            <!-- Быстрые фильтры -->
+            <div class="quick-filters">
+                <a href="{{ url_for('systems.list_systems', status='active') }}" 
+                   class="btn btn-sm btn-outline-success">Активные</a>
+                <a href="{{ url_for('systems.list_systems', status='maintenance') }}" 
+                   class="btn btn-sm btn-outline-warning">На обслуживании</a>
+                <a href="{{ url_for('systems.list_systems', with_events='true') }}" 
+                   class="btn btn-sm btn-outline-info">С событиями</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Найдено систем: {{ pagination.total if pagination else systems|length }}</h5>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="select-all" onchange="toggleAllCheckboxes(this)">
+                </th>
+                {{ sortable_header('id', 'ID', request.args.get('sort'), request.args.get('order')) }}
+                {{ sortable_header('serial_number', 'Серийный номер', request.args.get('sort'), request.args.get('order')) }}
+                {{ sortable_header('system_type.name', 'Тип системы', request.args.get('sort'), request.args.get('order')) }}
+                {{ sortable_header('status', 'Статус', request.args.get('sort'), request.args.get('order')) }}
+                {{ sortable_header('created_at', 'Создан', request.args.get('sort'), request.args.get('order')) }}
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for system in systems %}
+            <tr>
+                <td><span class="badge badge-secondary">#{{ system.id }}</span></td>
+                <td>
+                    <a href="{{ url_for('systems.view_system', id=system.id) }}">
+                        <strong>{{ system.serial_number }}</strong>
+                    </a>
+                </td>
+                <td>{{ system.system_type.name }}</td>
+                <td><span class="badge badge-success">{{ system.status }}</span></td>
+                <td>{{ system.created_at.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    <div class="btn-group">
+                        <a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-sm btn-outline">
+                            Просмотр
+                        </a>
+                        {% if current_user.can_manage_systems() %}
+                        <a href="{{ url_for('systems.edit_system', id=system.id) }}" class="btn btn-sm btn-secondary">
+                            Редактировать
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty">
+                    {% if query %}
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить параметры поиска</p>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        </svg>
+                        <h3>Нет систем</h3>
+                        <p>Создайте первую систему для начала работы</p>
+                        {% if current_user.can_manage_systems() %}
+                        <a href="{{ url_for('systems.new_system') }}" class="btn btn-primary">Добавить систему</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

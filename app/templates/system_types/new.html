@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Новый вид системы - Satellite CRM{% endblock %}
+{% block page_title %}Добавить вид системы{% endblock %}
+{% block page_subtitle %}Создание нового типа бортовой системы{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('system_types.list_types') }}" class="btn btn-secondary">← Назад к списку</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+            Информация о виде системы
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('system_types.new_type') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Название</label>
+                    <input type="text" id="name" name="name" placeholder="Например: Солнечная батарея" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <input type="text" id="description" name="description" placeholder="Краткое описание вида системы">
+                </div>
+            </div>
+            
+            <div class="card-header" style="margin: 24px -28px; padding: 16px 28px; background: var(--bg);">
+                <h3 class="card-title">Параметры</h3>
+            </div>
+            
+            <div id="parameters-container">
+                <div class="parameter-row">
+                    <input type="text" name="param_name[]" placeholder="Название параметра">
+                    <select name="param_type[]">
+                        <option value="string">Строка</option>
+                        <option value="number">Число</option>
+                        <option value="date">Дата</option>
+                        <option value="boolean">Да/Нет</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeParameter(this)">Удалить</button>
+                </div>
+            </div>
+            
+            <button type="button" class="btn btn-secondary" onclick="addParameter()" style="margin-top: 12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Добавить параметр
+            </button>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Создать вид системы</button>
+                <a href="{{ url_for('system_types.list_types') }}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function addParameter() {
+    const container = document.getElementById('parameters-container');
+    const row = document.createElement('div');
+    row.className = 'parameter-row';
+    row.innerHTML = `
+        <input type="text" name="param_name[]" placeholder="Название параметра">
+        <select name="param_type[]">
+            <option value="string">Строка</option>
+            <option value="number">Число</option>
+            <option value="date">Дата</option>
+            <option value="boolean">Да/Нет</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeParameter(this)">Удалить</button>
+    `;
+    container.appendChild(row);
+}
+
+function removeParameter(btn) {
+    btn.parentElement.remove();
+}
+</script>
+{% endblock %}

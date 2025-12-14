@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Новое напоминание - Satellite CRM{% endblock %}
+{% block page_title %}Создать напоминание{% endblock %}
+{% block page_subtitle %}Для системы: {{ system.serial_number }}{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-secondary">← Назад к системе</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            Информация о напоминании
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Название</label>
+                    <input type="text" id="title" name="title" placeholder="Например: Плановая проверка" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reminder_type">Тип напоминания</label>
+                    <select id="reminder_type" name="reminder_type">
+                        {% for key, value in reminder_types.items() %}
+                        <option value="{{ key }}">{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="due_date">Срок выполнения</label>
+                    <input type="datetime-local" id="due_date" name="due_date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <input type="text" id="description" name="description" placeholder="Дополнительная информация">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Создать напоминание</button>
+                <a href="{{ url_for('systems.view_system', id=system.id) }}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

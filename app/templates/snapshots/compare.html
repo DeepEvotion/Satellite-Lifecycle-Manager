@@ -1,0 +1,76 @@
+{% extends "base_new.html" %}
+
+{% block title %}Сравнение снимков{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2><i class="bi bi-arrow-left-right"></i> Сравнение снимков</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>Версия {{ snapshot1.version }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Дата:</strong> {{ snapshot1.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                    <p><strong>Автор:</strong> {{ snapshot1.created_by.username }}</p>
+                    <p><strong>Статус:</strong> {{ snapshot1.status }}</p>
+                    <p><strong>Комментарий:</strong> {{ snapshot1.comment or '-' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Версия {{ snapshot2.version }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Дата:</strong> {{ snapshot2.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                    <p><strong>Автор:</strong> {{ snapshot2.created_by.username }}</p>
+                    <p><strong>Статус:</strong> {{ snapshot2.status }}</p>
+                    <p><strong>Комментарий:</strong> {{ snapshot2.comment or '-' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Различия в параметрах</h5>
+        </div>
+        <div class="card-body">
+            {% if differences %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Версия {{ snapshot1.version }}</th>
+                        <th>Версия {{ snapshot2.version }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, diff in differences.items() %}
+                    <tr>
+                        <td><strong>{{ key }}</strong></td>
+                        <td class="table-info">{{ diff.old or '-' }}</td>
+                        <td class="table-success">{{ diff.new or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-success">
+                <i class="bi bi-check-circle"></i> Параметры идентичны
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('snapshots.system_snapshots', system_id=snapshot1.system_instance.id) }}" 
+       class="btn btn-secondary mt-3">
+        <i class="bi bi-arrow-left"></i> К списку снимков
+    </a>
+</div>
+{% endblock %}

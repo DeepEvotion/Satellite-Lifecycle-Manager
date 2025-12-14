@@ -1,0 +1,82 @@
+{% extends "base_new.html" %}
+
+{% block title %}Правило: {{ rule.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="bi bi-diagram-3"></i> {{ rule.name }}</h2>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Информация о правиле</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Описание:</strong> {{ rule.description or '-' }}</p>
+            <p><strong>Приоритет:</strong> {{ rule.priority }}</p>
+            <p><strong>Статус:</strong> 
+                <span class="badge bg-{{ 'success' if rule.is_active else 'secondary' }}">
+                    {{ 'Активно' if rule.is_active else 'Выключено' }}
+                </span>
+            </p>
+            <p><strong>Создано:</strong> {{ rule.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            <p><strong>Автор:</strong> {{ rule.created_by.username }}</p>
+            <p><strong>Выполнений:</strong> {{ rule.execution_count }}</p>
+            {% if rule.last_executed_at %}
+            <p><strong>Последнее выполнение:</strong> {{ rule.last_executed_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>Триггер</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Тип:</strong> <span class="badge bg-info">{{ rule.trigger_type }}</span></p>
+                    <p><strong>Условия:</strong></p>
+                    <pre>{{ trigger_condition | tojson(indent=2) }}</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Действие</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Тип:</strong> <span class="badge bg-primary">{{ rule.action_type }}</span></p>
+                    <p><strong>Параметры:</strong></p>
+                    <pre>{{ action_params | tojson(indent=2) }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <form method="POST" 
+              action="{{ url_for('workflow.toggle_rule', rule_id=rule.id) }}"
+              style="display: inline;">
+            <button type="submit" class="btn btn-{{ 'warning' if rule.is_active else 'success' }}">
+                <i class="bi bi-{{ 'pause' if rule.is_active else 'play' }}"></i>
+                {{ 'Выключить' if rule.is_active else 'Включить' }}
+            </button>
+        </form>
+        
+        <form method="POST" 
+              action="{{ url_for('workflow.delete_rule', rule_id=rule.id) }}"
+              style="display: inline;"
+              onsubmit="return confirm('Удалить правило?')">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Удалить
+            </button>
+        </form>
+        
+        <a href="{{ url_for('workflow.list_rules') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> К списку правил
+        </a>
+    </div>
+</div>
+{% endblock %}
